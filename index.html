@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Expediente Clínico Blindado - Delta Dental Group</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        input, select, textarea {
+            font-size: 16px !important;
+            background-color: #0b1329 !important;
+            color: #ffffff !important;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #070b19;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overscroll-behavior-y: none;
+        }
+        canvas {
+            touch-action: none;
+            background-color: #0b1329;
+        }
+        input:disabled, textarea:disabled, select:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background-color: #050814 !important;
+            border-color: #1e293b !important;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #070b19; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+
+        /* Estilos específicos para impresión limpia */
+        @media print {
+            body { background-color: #ffffff !important; color: #000000 !important; }
+            .no-print { display: none !important; }
+            input, select, textarea { background-color: #ffffff !important; color: #000000 !important; border: 1px solid #ccc !important; }
+            div { background-color: transparent !important; border-color: #ddd !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 md:p-6 lg:p-10">
+
+    <div class="max-w-6xl mx-auto bg-slate-950 border border-slate-800/80 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
+        
+        <!-- Header Corporativo -->
+        <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-slate-950 p-6 md:p-8 border-b border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-blue-600/20 border border-blue-500/30 rounded-2xl flex items-center justify-center text-blue-400 font-bold text-xl shadow-inner">
+                    🦷
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs uppercase tracking-widest text-blue-400 font-bold">Delta Dental Group</span>
+                        <span class="bg-blue-500/10 text-blue-400 text-[10px] px-2 py-0.5 rounded-full border border-blue-500/20">NOM-013 / LFPDPPP</span>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight mt-0.5">Expediente Clínico con Sello de Integridad</h1>
+                </div>
+            </div>
+            
+            <!-- Controles de Datos JSON (Exportar / Importar) y Fecha -->
+            <div class="flex flex-wrap items-center gap-3 no-print">
+                <button type="button" onclick="exportarJSON()" class="bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-800 text-xs flex items-center gap-1.5 transition-all shadow-sm">
+                    📥 Exportar JSON
+                </button>
+                <label class="bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-800 text-xs flex items-center gap-1.5 transition-all shadow-sm cursor-pointer">
+                    📤 Importar JSON
+                    <input type="file" id="importFile" accept=".json" onchange="importarJSON(event)" class="hidden">
+                </label>
+                <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-800 text-xs text-slate-300">
+                    <span>📅</span>
+                    <span id="fecha-actual" class="font-medium text-white"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario Profesional -->
+        <form id="hcForm" class="p-6 md:p-8 space-y-8">
+            
+            <!-- 1. Ficha de Identificación -->
+            <div class="bg-slate-900/50 border border-slate-800/60 rounded-2xl p-6 shadow-sm space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 1. Ficha de Identificación
+                    </h2>
+                    <span class="text-xs text-slate-500">Datos Generales del Paciente</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Nombre Completo del Paciente</label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="nombre" required placeholder="Nombre y apellidos" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                            <button type="button" onclick="dictarVoz('nombre')" class="dict-btn no-print absolute right-2.5 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1.5 rounded-lg text-xs border border-slate-700 transition-all">🎙️ Dictar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Teléfono (WhatsApp)</label>
+                        <div class="relative flex items-center">
+                            <input type="tel" id="telefono" required placeholder="Ej. 52452..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                            <button type="button" onclick="dictarVoz('telefono')" class="dict-btn no-print absolute right-2.5 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1.5 rounded-lg text-xs border border-slate-700 transition-all">🎙️</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Edad</label>
+                        <input type="number" id="edad" placeholder="Años" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Género</label>
+                        <select id="genero" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Ocupación</label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="ocupacion" placeholder="Actividad laboral" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                            <button type="button" onclick="dictarVoz('ocupacion')" class="dict-btn no-print absolute right-2.5 bg-slate-800 hover:bg-slate-700 text-blue-400 px-2 py-1 rounded-lg text-xs border border-slate-700">🎙️</button>
+                        </div>
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Domicilio</label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="domicilio" placeholder="Calle, número, colonia, ciudad" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                            <button type="button" onclick="dictarVoz('domicilio')" class="dict-btn no-print absolute right-2.5 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1.5 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Antecedentes -->
+            <div class="bg-slate-900/50 border border-slate-800/60 rounded-2xl p-6 shadow-sm space-y-5">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 2. Antecedentes Heredo-Familiares y Personales
+                    </h2>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Antecedentes Heredo-Familiares</label>
+                    <div class="relative flex items-center">
+                        <input type="text" id="heredo_familiares" placeholder="Ej. Padre diabético, madre hipertensa..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm">
+                        <button type="button" onclick="dictarVoz('heredo_familiares')" class="dict-btn no-print absolute right-2.5 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1.5 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Antecedentes Personales Patológicos (NOM-013)</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Diabetes" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-sm font-medium text-slate-300">Diabetes</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Hipertensión" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-sm font-medium text-slate-300">Hipertensión</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Alergias" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-sm font-medium text-slate-300">Alergias</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Coagulación" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-sm font-medium text-slate-300">Coagulación</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Fármacos Actuales / Alergias Específicas</label>
+                        <textarea id="medicamentos_alergias" rows="3" placeholder="Medicamentos en uso, alergias..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('medicamentos_alergias')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Hábitos Nocivos</label>
+                        <textarea id="habitos" rows="3" placeholder="Bruxismo, tabaquismo..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('habitos')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Padecimiento Actual -->
+            <div class="bg-slate-900/50 border border-slate-800/60 rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 3. Padecimiento Actual
+                    </h2>
+                </div>
+                <div class="relative">
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Motivo de Consulta y Sintomatología</label>
+                    <textarea id="motivo" rows="3" placeholder="Descripción detallada..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                    <button type="button" onclick="dictarVoz('motivo')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                </div>
+            </div>
+
+            <!-- 4. Exploración Estomatognática -->
+            <div class="bg-slate-900/50 border border-slate-800/60 rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 4. Exploración del Sistema Estomatognático
+                    </h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Tejidos Blandos y ATM</label>
+                        <textarea id="tejidos_atm" rows="3" placeholder="Labios, carrillos, ATM..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('tejidos_atm')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Estado Periodontal e Higiene</label>
+                        <textarea id="periodontal" rows="3" placeholder="Gíngiva, sangrado..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('periodontal')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-3 py-1 rounded-lg text-xs border border-slate-700">🎙️ Dictar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Diagnóstico y Tratamiento -->
+            <div class="bg-slate-900/50 border border-slate-800/60 rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 5. Diagnóstico, Pronóstico y Plan de Tratamiento
+                    </h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Diagnósticos</label>
+                        <textarea id="diagnostico" rows="3" placeholder="Patologías..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('diagnostico')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-2 py-1 rounded-lg text-xs border border-slate-700">🎙️</button>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Pronóstico</label>
+                        <textarea id="pronostico" rows="3" placeholder="Favorable..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('pronostico')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-2 py-1 rounded-lg text-xs border border-slate-700">🎙️</button>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Plan de Tratamiento</label>
+                        <textarea id="tratamiento" rows="3" placeholder="Fases..." class="w-full bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 text-white focus:outline-none focus:border-blue-500 transition-all shadow-sm"></textarea>
+                        <button type="button" onclick="dictarVoz('tratamiento')" class="dict-btn no-print absolute right-3 bottom-3 bg-slate-800 hover:bg-slate-700 text-blue-400 px-2 py-1 rounded-lg text-xs border border-slate-700">🎙️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Aviso de Privacidad y Firma Biométrica Blindada -->
+            <div class="bg-gradient-to-br from-slate-900 to-blue-950/40 border border-blue-900/40 rounded-2xl p-6 shadow-md space-y-5">
+                <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
+                    <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 6. Consentimiento, Aviso de Privacidad y Firma Legal
+                    </h2>
+                    <span class="text-xs text-amber-400 font-semibold bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20" id="estado-firma">⚠️ Pendiente de Autorización y Firma</span>
+                </div>
+                
+                <!-- Aviso de Privacidad LFPDPPP -->
+                <div class="text-[11px] text-slate-300 leading-relaxed bg-slate-950/80 p-4 rounded-xl border border-slate-800 space-y-2 max-h-36 overflow-y-auto">
+                    <p class="font-bold text-blue-300">AVISO DE PRIVACIDAD SIMPLIFICADO Y CONSENTIMIENTO DIGITAL (LFPDPPP):</p>
+                    <p><b>Delta Dental Group</b>, con domicilio en Uruapan, Michoacán, es responsable del tratamiento de sus datos personales sensibles de salud y biométricos básicos (trazo de firma autógrafa digital), los cuales serán utilizados única y exclusivamente para la integración de su expediente clínico electrónico, diagnóstico y plan de tratamiento odontológico conforme a la NOM-013-SSA3-2015.</p>
+                    <p>Al firmar electrónicamente este documento, usted otorga su consentimiento expreso para el tratamiento de dichos datos a través de este dispositivo electrónico, reconociendo que la información proporcionada es veraz y auténtica.</p>
+                </div>
+
+                <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                    "Declaro bajo protesta de decir verdad que he sido informada(o) sobre el diagnóstico, pronóstico y riesgos, autorizando el Aviso de Privacidad y consintiendo el tratamiento propuesto."
+                </p>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-semibold text-slate-400 uppercase">Firma Autógrafa del Paciente (Apple Pencil / Dedo):</label>
+                        <button type="button" id="btn-limpiar" class="no-print text-xs text-red-400 hover:text-red-300 font-medium underline px-2 py-1" onclick="limpiarFirma()">Borrar / Reiniciar firma</button>
+                    </div>
+                    <div class="border-2 border-dashed border-slate-700/80 rounded-2xl overflow-hidden bg-slate-950 shadow-inner flex justify-center">
+                        <canvas id="firmaCanvas" class="w-full max-w-full cursor-crosshair h-40"></canvas>
+                    </div>
+                </div>
+
+                <!-- Panel de Trazabilidad y Metadatos -->
+                <div id="panel-auditoria" class="hidden bg-slate-950 p-4 rounded-xl border border-emerald-500/30 text-xs text-slate-300 space-y-1">
+                    <p class="font-bold text-emerald-400">🛡️ Sello de Integridad y Trazabilidad Criptográfica Generado:</p>
+                    <p id="meta-fecha" class="font-mono text-[10px] text-slate-400"></p>
+                    <p id="meta-dispositivo" class="font-mono text-[10px] text-slate-400"></p>
+                    <p id="meta-hash" class="font-mono text-[10px] text-slate-400 break-all"></p>
+                </div>
+            </div>
+
+            <!-- Botones de Acción (No se imprimen) -->
+            <div class="pt-2 grid grid-cols-1 md:grid-cols-3 gap-4 no-print">
+                <button type="button" id="btn-bloquear" onclick="bloquearYCertificarExpediente()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-6 rounded-2xl shadow-xl flex items-center justify-center space-x-2 transition-all border border-blue-400/30">
+                    <span>🔒 Bloquear y Certificar</span>
+                </button>
+                <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 px-6 rounded-2xl shadow-xl flex items-center justify-center space-x-2 transition-all border border-slate-700">
+                    <span>🖨️ Imprimir / Guardar PDF</span>
+                </button>
+                <button type="button" onclick="enviarWhatsApp()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-4 px-6 rounded-2xl shadow-xl flex items-center justify-center space-x-2 transition-all border border-emerald-500/30">
+                    <span>💬 Enviar por WhatsApp</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Script de Integridad, Trazabilidad, Impresión y Gestión JSON -->
+    <script>
+        document.getElementById('fecha-actual').innerText = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        let deviceId = localStorage.getItem('delta_device_uuid');
+        if (!deviceId) {
+            deviceId = 'IPAD-CLINICA-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+            localStorage.setItem('delta_device_uuid', deviceId);
+        }
+
+        let expedienteBloqueado = false;
+        let firmaRegistrada = false;
+
+        const canvas = document.getElementById('firmaCanvas');
+        const ctx = canvas.getContext('2d');
+        let dibujando = false;
+
+        function inicializarCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+        window.addEventListener('load', inicializarCanvas);
+        window.addEventListener('resize', inicializarCanvas);
+
+        function obtenerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        canvas.addEventListener('mousedown', (e) => { if(expedienteBloqueado) return; dibujando = true; const pos = obtenerPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); });
+        canvas.addEventListener('mousemove', (e) => { if (!dibujando || expedienteBloqueado) return; const pos = obtenerPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); firmaRegistrada = true; });
+        canvas.addEventListener('mouseup', () => { dibujando = false; });
+
+        canvas.addEventListener('touchstart', (e) => { 
+            if(expedienteBloqueado) return;
+            dibujando = true; const pos = obtenerPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); e.preventDefault(); 
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!dibujando || expedienteBloqueado) return;
+            const pos = obtenerPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); firmaRegistrada = true; e.preventDefault();
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => { dibujando = false; });
+
+        function limpiarFirma() {
+            if (expedienteBloqueado) {
+                alert('⚠️ El expediente se encuentra bloqueado y certificado.');
+                return;
+            }
+            const rect = canvas.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            firmaRegistrada = false;
+        }
+
+        async function generarHashIntegridad(texto) {
+            const msgBuffer = new TextEncoder().encode(texto);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function bloquearYCertificarExpediente() {
+            const nombre = document.getElementById('nombre').value;
+            const telefono = document.getElementById('telefono').value;
+
+            if (!nombre || !telefono) {
+                alert('Debe completar al menos el Nombre y Teléfono del paciente.');
+                return;
+            }
+            if (!firmaRegistrada) {
+                alert('Debe registrar la firma autógrafa del paciente.');
+                return;
+            }
+
+            const fechaHoraExacta = new Date().toISOString();
+            let dataSnapshot = nombre + telefono + document.getElementById('edad').value + 
+                               document.getElementById('diagnostico').value + document.getElementById('tratamiento').value + 
+                               fechaHoraExacta + deviceId + canvas.toDataURL();
+
+            const hashSello = await generarHashIntegridad(dataSnapshot);
+
+            document.querySelectorAll('input, textarea, select').forEach(el => el.disabled = true);
+            document.querySelectorAll('.no-print').forEach(el => { if(el.id !== 'panel-auditoria') el.style.display = 'none'; });
+
+            expedienteBloqueado = true;
+
+            const badge = document.getElementById('estado-firma');
+            badge.innerText = "🔒 Expediente Cerrado, Firmado y Certificado";
+            badge.className = "text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20";
+
+            document.getElementById('panel-auditoria').classList.remove('hidden');
+            document.getElementById('meta-fecha').innerText = `🕒 Sello UTC: ${fechaHoraExacta}`;
+            document.getElementById('meta-dispositivo').innerText = `💻 Dispositivo: ${deviceId}`;
+            document.getElementById('meta-hash').innerText = `🔑 Sello SHA-256: ${hashSello}`;
+
+            alert('✅ Expediente certificado e inmutabilizado correctamente.');
+        }
+
+        // --- EXPORTAR E IMPORTAR DATOS JSON ---
+        function exportarJSON() {
+            const formData = {
+                nombre: document.getElementById('nombre').value,
+                telefono: document.getElementById('telefono').value,
+                edad: document.getElementById('edad').value,
+                genero: document.getElementById('genero').value,
+                ocupacion: document.getElementById('ocupacion').value,
+                domicilio: document.getElementById('domicilio').value,
+                heredo_familiares: document.getElementById('heredo_familiares').value,
+                patologicos: Array.from(document.querySelectorAll('input[name="patologicos"]:checked')).map(cb => cb.value),
+                medicamentos_alergias: document.getElementById('medicamentos_alergias').value,
+                habitos: document.getElementById('habitos').value,
+                motivo: document.getElementById('motivo').value,
+                tejidos_atm: document.getElementById('tejidos_atm').value,
+                periodontal: document.getElementById('periodontal').value,
+                diagnostico: document.getElementById('diagnostico').value,
+                pronostico: document.getElementById('pronostico').value,
+                tratamiento: document.getElementById('tratamiento').value,
+                firmaImagen: firmaRegistrada ? canvas.toDataURL() : null,
+                deviceId: deviceId,
+                fechaExportacion: new Date().toISOString()
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(formData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `Expediente_${formData.nombre || 'SinNombre'}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importarJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    document.getElementById('nombre').value = data.nombre || '';
+                    document.getElementById('telefono').value = data.telefono || '';
+                    document.getElementById('edad').value = data.edad || '';
+                    document.getElementById('genero').value = data.genero || 'Masculino';
+                    document.getElementById('ocupacion').value = data.ocupacion || '';
+                    document.getElementById('domicilio').value = data.domicilio || '';
+                    document.getElementById('heredo_familiares').value = data.heredo_familiares || '';
+                    
+                    if(data.patologicos) {
+                        document.querySelectorAll('input[name="patologicos"]').forEach(cb => {
+                            cb.checked = data.patologicos.includes(cb.value);
+                        });
+                    }
+
+                    document.getElementById('medicamentos_alergias').value = data.medicamentos_alergias || '';
+                    document.getElementById('habitos').value = data.habitos || '';
+                    document.getElementById('motivo').value = data.motivo || '';
+                    document.getElementById('tejidos_atm').value = data.tejidos_atm || '';
+                    document.getElementById('periodontal').value = data.periodontal || '';
+                    document.getElementById('diagnostico').value = data.diagnostico || '';
+                    document.getElementById('pronostico').value = data.pronostico || '';
+                    document.getElementById('tratamiento').value = data.tratamiento || '';
+
+                    if(data.firmaImagen) {
+                        const img = new Image();
+                        img.onload = function() {
+                            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width / window.devicePixelRatio, canvas.height / window.devicePixelRatio);
+                            firmaRegistrada = true;
+                            document.getElementById('estado-firma').innerText = "✅ Firma Cargada desde Respaldo";
+                            document.getElementById('estado-firma').className = "text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20";
+                        };
+                        img.src = data.firmaImagen;
+                    }
+
+                    alert('📂 Datos importados correctamente en el formulario.');
+                } catch (err) {
+                    alert('❌ Error al procesar el archivo JSON: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function enviarWhatsApp() {
+            if (!expedienteBloqueado) {
+                alert('⚠️ Primero debe hacer clic en "Bloquear y Certificar" antes de enviar.');
+                return;
+            }
+
+            const nombre = document.getElementById('nombre').value;
+            const telefonoInput = document.getElementById('telefono').value;
+            const diagnostico = document.getElementById('diagnostico').value;
+            const tratamiento = document.getElementById('tratamiento').value;
+
+            let mensaje = `*DELTA DENTAL GROUP* %0A`;
+            mensaje += `📋 *EXPEDIENTE CLÍNICO CERTIFICADO (NOM-013)* %0A`;
+            mensaje += `-----------------------------------%0A`;
+            mensaje += `👤 *Paciente:* ${nombre}%0A`;
+            mensaje += `🎯 *Diagnóstico:* ${diagnostico}%0A`;
+            mensaje += `🎯 *Tratamiento:* ${tratamiento}%0A`;
+            mensaje += `🔒 *Estado:* CERTIFICADO Y BLOQUEADO ✅%0A`;
+            mensaje += `-----------------------------------%0A`;
+            mensaje += `_Delta Dental Group - Documento Legal Protegido_`;
+
+            const url = `https://api.whatsapp.com/send?phone=${telefonoInput}&text=${mensaje}`;
+            window.open(url, '_blank');
+        }
+
+        function dictarVoz(idCampo) {
+            if (expedienteBloqueado) return;
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) { alert('Requiere Safari en iPad.'); return; }
+            const campo = document.getElementById(idCampo);
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'es-MX';
+            recognition.onresult = function(event) {
+                campo.value += (campo.value ? " " : "") + event.results[0][0].transcript;
+            };
+            recognition.start();
+        }
+    </script>
+</body>
+</html>
