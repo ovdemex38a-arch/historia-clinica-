@@ -32,7 +32,6 @@
         ::-webkit-scrollbar-track { background: #070b19; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
 
-        /* Estilos específicos para impresión limpia */
         @media print {
             body { background-color: #ffffff !important; color: #000000 !important; }
             .no-print { display: none !important; }
@@ -60,7 +59,7 @@
                 </div>
             </div>
             
-            <!-- Controles de Datos JSON (Exportar / Importar) y Fecha -->
+            <!-- Controles de Datos JSON y Fecha -->
             <div class="flex flex-wrap items-center gap-3 no-print">
                 <button type="button" onclick="exportarJSON()" class="bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white px-3 py-2 rounded-xl border border-slate-800 text-xs flex items-center gap-1.5 transition-all shadow-sm">
                     📥 Exportar JSON
@@ -73,6 +72,19 @@
                     <span>📅</span>
                     <span id="fecha-actual" class="font-medium text-white"></span>
                 </div>
+            </div>
+        </div>
+
+        <!-- Buscador de Pacientes Locales -->
+        <div class="bg-blue-950/30 border-b border-slate-800 p-4 px-6 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">🔍 Consultar Paciente Guardado:</span>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-96">
+                <select id="buscadorPacientes" onchange="cargarPacienteSeleccionado()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                    <option value="">-- Seleccione un expediente guardado en este iPad --</option>
+                </select>
+                <button type="button" onclick="nuevoExpediente()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2.5 rounded-xl text-xs border border-slate-700 whitespace-nowrap">Nuevo</button>
             </div>
         </div>
 
@@ -146,24 +158,101 @@
                     </div>
                 </div>
 
+                <!-- 10 Enfermedades Patológicas (NOM-013) -->
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Antecedentes Personales Patológicos (NOM-013)</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
-                            <input type="checkbox" name="patologicos" value="Diabetes" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
-                            <span class="text-sm font-medium text-slate-300">Diabetes</span>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Antecedentes Personales Patológicos (Seleccione las que apliquen - NOM-013)</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Diabetes" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Diabetes</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
-                            <input type="checkbox" name="patologicos" value="Hipertensión" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
-                            <span class="text-sm font-medium text-slate-300">Hipertensión</span>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Hipertensión" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Hipertensión</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
-                            <input type="checkbox" name="patologicos" value="Alergias" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
-                            <span class="text-sm font-medium text-slate-300">Alergias</span>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Cardiopatías" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Cardiopatías</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
-                            <input type="checkbox" name="patologicos" value="Coagulación" class="w-5 h-5 rounded bg-slate-800 border-slate-700 text-blue-600">
-                            <span class="text-sm font-medium text-slate-300">Coagulación</span>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Alergias" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Alergias</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Trastornos de Coagulación" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Coagulación</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Asma / EPOC" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Asma / EPOC</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Hepatitis" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Hepatitis</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Insuficiencia Renal" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Insuf. Renal</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="VIH / SIDA" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">VIH / SIDA</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-slate-900 transition-all">
+                            <input type="checkbox" name="patologicos" value="Epilepsia / Convulsiones" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs font-medium text-slate-300">Epilepsia</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Casilla Obligatoria de Bifosfonatos (10 más importantes con nombre comercial y sustancia) -->
+                <div class="bg-amber-950/20 border border-amber-500/30 p-4 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-amber-400 uppercase tracking-wide">⚠️ Control de Bifosfonatos (Obligatorio verificar para Cirugía / Implantes)</label>
+                        <span class="text-[10px] text-slate-400">Seleccione "Ninguno" o el fármaco activo</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300">¿El paciente toma o ha tomado alguno de los siguientes medicamentos bifosfonatos?</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950 p-3 rounded-lg border border-slate-800">
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Ninguno" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600" checked>
+                            <span class="text-xs text-slate-300">Ninguno de los anteriores</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Fosamax (Ácido Alendrónico)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Fosamax</b> (Ácido Alendrónico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Bonviva (Ácido Ibandrónico)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Bonviva</b> (Ácido Ibandrónico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Aclasta / Zometa (Ácido Zoledrónico)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Aclasta / Zometa</b> (Ác. Zoledrónico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Actonel (Risedronato)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Actonel</b> (Risedronato sódico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Didronel (Etidronato)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Didronel</b> (Etidronato disódico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Aredia (Pamidronato)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Aredia</b> (Pamidronato disódico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Skelid (Tiludronato)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Skelid</b> (Tiludronato disódico)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Prolia / Xgeva (Denosumab - Antirresortivo)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Prolia / Xgeva</b> (Denosumab)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-1.5 hover:bg-slate-900 rounded">
+                            <input type="checkbox" name="bifosfonatos" value="Teclast (Ácido Alendrónico genérico)" class="w-4 h-4 rounded bg-slate-800 border-slate-700 text-blue-600">
+                            <span class="text-xs text-slate-300"><b>Teclast</b> (Alendrónico equivalente)</span>
                         </label>
                     </div>
                 </div>
@@ -243,25 +332,54 @@
                 </div>
             </div>
 
-            <!-- 6. Aviso de Privacidad y Firma Biométrica Blindada -->
-            <div class="bg-gradient-to-br from-slate-900 to-blue-950/40 border border-blue-900/40 rounded-2xl p-6 shadow-md space-y-5">
+            <!-- 6. Consentimiento Informado Integral, Aviso de Privacidad y Firma Legal -->
+            <div class="bg-gradient-to-br from-slate-900 to-blue-950/40 border border-blue-900/40 rounded-2xl p-6 shadow-md space-y-6">
                 <div class="border-b border-slate-800 pb-3 flex justify-between items-center">
                     <h2 class="text-base font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 6. Consentimiento, Aviso de Privacidad y Firma Legal
+                        <span class="w-2 h-2 rounded-full bg-blue-500"></span> 6. Consentimiento Informado, Aviso de Privacidad y Firma Legal
                     </h2>
-                    <span class="text-xs text-amber-400 font-semibold bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20" id="estado-firma">⚠️ Pendiente de Autorización y Firma</span>
-                </div>
-                
-                <!-- Aviso de Privacidad LFPDPPP -->
-                <div class="text-[11px] text-slate-300 leading-relaxed bg-slate-950/80 p-4 rounded-xl border border-slate-800 space-y-2 max-h-36 overflow-y-auto">
-                    <p class="font-bold text-blue-300">AVISO DE PRIVACIDAD SIMPLIFICADO Y CONSENTIMIENTO DIGITAL (LFPDPPP):</p>
-                    <p><b>Delta Dental Group</b>, con domicilio en Uruapan, Michoacán, es responsable del tratamiento de sus datos personales sensibles de salud y biométricos básicos (trazo de firma autógrafa digital), los cuales serán utilizados única y exclusivamente para la integración de su expediente clínico electrónico, diagnóstico y plan de tratamiento odontológico conforme a la NOM-013-SSA3-2015.</p>
-                    <p>Al firmar electrónicamente este documento, usted otorga su consentimiento expreso para el tratamiento de dichos datos a través de este dispositivo electrónico, reconociendo que la información proporcionada es veraz y auténtica.</p>
+                    <span class="text-xs text-amber-400 font-semibold bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20" id="estado-firma">⚠️ Lectura y Firma Pendientes</span>
                 </div>
 
-                <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-                    "Declaro bajo protesta de decir verdad que he sido informada(o) sobre el diagnóstico, pronóstico y riesgos, autorizando el Aviso de Privacidad y consintiendo el tratamiento propuesto."
-                </p>
+                <!-- AVISO DE PRIVACIDAD -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <label class="font-bold text-blue-300 uppercase tracking-wide">Aviso de Privacidad (LFPDPPP) - Versión Corta y Completa</label>
+                        <span id="status-aviso" class="text-red-400 font-semibold text-[10px]">📉 Desplace la barra hasta el final para confirmar lectura</span>
+                    </div>
+                    <div id="scroll-aviso" onscroll="verificarLecturaLegal()" class="text-[11px] text-slate-300 leading-relaxed bg-slate-950/90 p-4 rounded-xl border border-slate-800 space-y-3 h-40 overflow-y-auto">
+                        <p class="font-bold text-white uppercase text-center">AVISO DE PRIVACIDAD INTEGRAL Y SIMPLIFICADO</p>
+                        <p><b>Delta Dental Group</b>, con domicilio en Uruapan, Michoacán, es responsable del tratamiento y protección de sus datos personales y sensibles de salud, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).</p>
+                        <p><b>Versión Corta:</b> Sus datos personales sensibles y biométricos (firma digital) serán utilizados estrictamente para la integración de su expediente clínico electrónico, diagnóstico, interconsultas y planeación de tratamientos estomatológicos bajo la NOM-013-SSA3-2015.</p>
+                        <p><b>Finalidades del Tratamiento:</b> Los datos recabados servirán para: 1. Creación de historia clínica y notas de evolución. 2. Historia quirúrgica o de procedimientos complejos. 3. Envío de reportes y planes de tratamiento autorizados mediante mensajería electrónica (WhatsApp).</p>
+                        <p><b>Derechos ARCO:</b> Usted podrá ejercer en todo momento sus derechos de Acceso, Rectificación, Cancelación u Oposición limitando el uso o divulgación de sus datos mediante solicitud directa en nuestras instalaciones.</p>
+                        <p class="text-slate-400 italic">Al deslizar este cuadro hasta el final, usted manifiesta que ha leído y entendido los términos y alcances del presente aviso de privacidad.</p>
+                    </div>
+                </div>
+
+                <!-- CONSENTIMIENTO INFORMADO INTEGRAL -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <label class="font-bold text-blue-300 uppercase tracking-wide">Consentimiento Informado Integral (Odontología General a Cirugía Maxilofacial)</label>
+                        <span id="status-consentimiento" class="text-red-400 font-semibold text-[10px]">📉 Desplace la barra hasta el final para confirmar lectura</span>
+                    </div>
+                    <div id="scroll-consentimiento" onscroll="verificarLecturaLegal()" class="text-[11px] text-slate-300 leading-relaxed bg-slate-950/90 p-4 rounded-xl border border-slate-800 space-y-3 h-48 overflow-y-auto">
+                        <p class="font-bold text-white uppercase text-center">CARTA DE CONSENTIMIENTO INFORMADO PARA PROCEDIMIENTOS ESTOMATOLÓGICOS</p>
+                        <p>Declaro bajo protesta de decir verdad que el cirujano dentista tratante y el equipo especialista de <b>Delta Dental Group</b> me han explicado de manera clara, detallada y comprensible el diagnóstico de mi salud bucodental, así como los riesgos, beneficios, pronósticos y alternativas de los procedimientos requeridos.</p>
+                        <p><b>1. Odontología Preventiva, Operatoria y Restauradora:</b> Comprendo los tratamientos de profilaxis, selladores, restauraciones estéticas (resinas o ionómeros), incrustaciones y coronas dentales, así como la posibilidad de sensibilidad transitoria posterior al tratamiento.</p>
+                        <p><b>2. Endodoncia y Periodoncia:</b> Estoy informado sobre los tratamientos de conductos radiculares, raspados, alisados radiculares y cirugías periodontales, reconociendo que la respuesta biológica varía según cada organismo.</p>
+                        <p><b>3. Prótesis Fija, Removible e Implantología Oral:</b> Autorizo la colocación de prótesis y/o implantes dentales osteointegrados, conociendo el proceso quirúrgico y de osseointegración requerido.</p>
+                        <p><b>4. Cirugía Bucal y Maxilofacial:</b> Autorizo extracciones dentales simples y complejas (incluyendo terceras molares retenidas), cirugías de tejidos blandos y óseos, estando consciente de riesgos inherentes como edema, hematoma, parestesia temporal o infecciones secundarias.</p>
+                        <p><b>5. Interconsultas y Manejo Farmacológico:</b> Consiento la realización de interconsultas con otras especialidades médicas o dentales si el caso lo amerita, así como la administración de anestesia local y prescripción de fármacos analgésicos, antiinflamatorios o antibióticos.</p>
+                        <p><b>6. Autorización Libre:</b> Conozco mi derecho a revocar este consentimiento en cualquier momento antes de la intervención. Otorgo mi autorización de forma libre, consciente y voluntaria.</p>
+                        <p class="text-slate-400 italic">Es obligatorio leer íntegramente este apartado desplazando la barra inferior hasta el final para habilitar la firma médica y certificación del expediente.</p>
+                    </div>
+                </div>
+
+                <!-- Certificación de Lectura Obligatoria -->
+                <div id="alerta-lectura" class="bg-amber-500/10 border border-amber-500/30 p-3 rounded-xl text-center text-xs text-amber-300 font-medium">
+                    ⚠️ Para registrar la firma y certificar legalmente el expediente, es obligatorio haber desplazado por completo las barras de lectura del Aviso de Privacidad y del Consentimiento Informado.
+                </div>
 
                 <div class="space-y-2">
                     <div class="flex justify-between items-center">
@@ -275,14 +393,14 @@
 
                 <!-- Panel de Trazabilidad y Metadatos -->
                 <div id="panel-auditoria" class="hidden bg-slate-950 p-4 rounded-xl border border-emerald-500/30 text-xs text-slate-300 space-y-1">
-                    <p class="font-bold text-emerald-400">🛡️ Sello de Integridad y Trazabilidad Criptográfica Generado:</p>
+                    <p class="font-bold text-emerald-400">🛡️ Sello de Integridad, Trazabilidad y Validación Legal:</p>
                     <p id="meta-fecha" class="font-mono text-[10px] text-slate-400"></p>
                     <p id="meta-dispositivo" class="font-mono text-[10px] text-slate-400"></p>
                     <p id="meta-hash" class="font-mono text-[10px] text-slate-400 break-all"></p>
                 </div>
             </div>
 
-            <!-- Botones de Acción (No se imprimen) -->
+            <!-- Botones de Acción -->
             <div class="pt-2 grid grid-cols-1 md:grid-cols-3 gap-4 no-print">
                 <button type="button" id="btn-bloquear" onclick="bloquearYCertificarExpediente()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-6 rounded-2xl shadow-xl flex items-center justify-center space-x-2 transition-all border border-blue-400/30">
                     <span>🔒 Bloquear y Certificar</span>
@@ -297,7 +415,7 @@
         </form>
     </div>
 
-    <!-- Script de Integridad, Trazabilidad, Impresión y Gestión JSON -->
+    <!-- Script General y del Buscador de Pacientes Locales -->
     <script>
         document.getElementById('fecha-actual').innerText = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
 
@@ -309,6 +427,77 @@
 
         let expedienteBloqueado = false;
         let firmaRegistrada = false;
+        let avisoLeido = false;
+        let consentimientoLeido = false;
+
+        // Actualizar lista del Buscador Local en el selector
+        function actualizarBuscadorPacientes() {
+            const selector = document.getElementById('buscadorPacientes');
+            selector.innerHTML = '<option value="">-- Seleccione un expediente guardado en este iPad --</option>';
+            
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('delta_paciente_')) {
+                    try {
+                        const datos = JSON.parse(localStorage.getItem(key));
+                        const opt = document.createElement('option');
+                        opt.value = key;
+                        opt.text = `${datos.nombre || 'Sin Nombre'} (Tel: ${datos.telefono || 'N/A'})`;
+                        selector.appendChild(opt);
+                    } catch(e) {}
+                }
+            }
+        }
+        window.addEventListener('load', actualizarBuscadorPacientes);
+
+        function cargarPacienteSeleccionado() {
+            const key = document.getElementById('buscadorPacientes').value;
+            if (!key) return;
+            try {
+                const data = JSON.parse(localStorage.getItem(key));
+                poblarFormulario(data);
+                alert('📂 Expediente cargado con éxito.');
+            } catch(e) {
+                alert('❌ Error al cargar el paciente.');
+            }
+        }
+
+        function nuevoExpediente() {
+            document.getElementById('hcForm').reset();
+            expedienteBloqueado = false;
+            firmaRegistrada = false;
+            avisoLeido = false;
+            consentimientoLeido = false;
+            document.querySelectorAll('input, textarea, select').forEach(el => el.disabled = false);
+            document.getElementById('btn-limpiar').style.display = 'inline-block';
+            document.getElementById('panel-auditoria').classList.add('hidden');
+            document.getElementById('alerta-lectura').classList.remove('hidden');
+            document.getElementById('estado-firma').innerText = "⚠️ Lectura y Firma Pendientes";
+            document.getElementById('estado-firma').className = "text-xs text-amber-400 font-semibold bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/25";
+            const rect = canvas.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width, rect.height);
+        }
+
+        function verificarLecturaLegal() {
+            const elAviso = document.getElementById('scroll-aviso');
+            const elConsentimiento = document.getElementById('scroll-consentimiento');
+
+            if (elAviso.scrollTop + elAviso.clientHeight >= elAviso.scrollHeight - 5) {
+                avisoLeido = true;
+                document.getElementById('status-aviso').innerText = "✅ Leído y Comprendido";
+                document.getElementById('status-aviso').className = "text-emerald-400 font-semibold text-[10px]";
+            }
+
+            if (elConsentimiento.scrollTop + elConsentimiento.clientHeight >= elConsentimiento.scrollHeight - 5) {
+                consentimientoLeido = true;
+                document.getElementById('status-consentimiento').innerText = "✅ Leído y Comprendido";
+                document.getElementById('status-consentimiento').className = "text-emerald-400 font-semibold text-[10px]";
+            }
+
+            if (avisoLeido && consentimientoLeido) {
+                document.getElementById('alerta-lectura').classList.add('hidden');
+            }
+        }
 
         const canvas = document.getElementById('firmaCanvas');
         const ctx = canvas.getContext('2d');
@@ -368,6 +557,11 @@
         }
 
         async function bloquearYCertificarExpediente() {
+            if (!avisoLeido || !consentimientoLeido) {
+                alert('⚠️ Requisito Legal No Cumplido: Debe desplazar y leer completamente tanto el Aviso de Privacidad como el Consentimiento Informado.');
+                return;
+            }
+
             const nombre = document.getElementById('nombre').value;
             const telefono = document.getElementById('telefono').value;
 
@@ -388,25 +582,30 @@
             const hashSello = await generarHashIntegridad(dataSnapshot);
 
             document.querySelectorAll('input, textarea, select').forEach(el => el.disabled = true);
-            document.querySelectorAll('.no-print').forEach(el => { if(el.id !== 'panel-auditoria') el.style.display = 'none'; });
+            document.querySelectorAll('.dict-btn').forEach(b => b.style.display = 'none');
+            document.getElementById('btn-limpiar').style.display = 'none';
 
             expedienteBloqueado = true;
 
+            // Guardado automático local para el buscador de pacientes
+            const formData = recogerDatosFormulario(hashSello, fechaHoraExacta);
+            localStorage.setItem('delta_paciente_' + telefono.replace(/\D/g,''), JSON.stringify(formData));
+            actualizarBuscadorPacientes();
+
             const badge = document.getElementById('estado-firma');
             badge.innerText = "🔒 Expediente Cerrado, Firmado y Certificado";
-            badge.className = "text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20";
+            badge.className = "text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25";
 
             document.getElementById('panel-auditoria').classList.remove('hidden');
             document.getElementById('meta-fecha').innerText = `🕒 Sello UTC: ${fechaHoraExacta}`;
             document.getElementById('meta-dispositivo').innerText = `💻 Dispositivo: ${deviceId}`;
             document.getElementById('meta-hash').innerText = `🔑 Sello SHA-256: ${hashSello}`;
 
-            alert('✅ Expediente certificado e inmutabilizado correctamente.');
+            alert('✅ Expediente certificado y guardado en la memoria local del iPad.');
         }
 
-        // --- EXPORTAR E IMPORTAR DATOS JSON ---
-        function exportarJSON() {
-            const formData = {
+        function recogerDatosFormulario(hash = null, fechaCert = null) {
+            return {
                 nombre: document.getElementById('nombre').value,
                 telefono: document.getElementById('telefono').value,
                 edad: document.getElementById('edad').value,
@@ -415,6 +614,7 @@
                 domicilio: document.getElementById('domicilio').value,
                 heredo_familiares: document.getElementById('heredo_familiares').value,
                 patologicos: Array.from(document.querySelectorAll('input[name="patologicos"]:checked')).map(cb => cb.value),
+                bifosfonatos: Array.from(document.querySelectorAll('input[name="bifosfonatos"]:checked')).map(cb => cb.value),
                 medicamentos_alergias: document.getElementById('medicamentos_alergias').value,
                 habitos: document.getElementById('habitos').value,
                 motivo: document.getElementById('motivo').value,
@@ -425,9 +625,56 @@
                 tratamiento: document.getElementById('tratamiento').value,
                 firmaImagen: firmaRegistrada ? canvas.toDataURL() : null,
                 deviceId: deviceId,
-                fechaExportacion: new Date().toISOString()
+                fechaCertificacion: fechaCert || new Date().toISOString(),
+                hashSello: hash
             };
+        }
 
+        function poblarFormulario(data) {
+            document.getElementById('nombre').value = data.nombre || '';
+            document.getElementById('telefono').value = data.telefono || '';
+            document.getElementById('edad').value = data.edad || '';
+            document.getElementById('genero').value = data.genero || 'Masculino';
+            document.getElementById('ocupacion').value = data.ocupacion || '';
+            document.getElementById('domicilio').value = data.domicilio || '';
+            document.getElementById('heredo_familiares').value = data.heredo_familiares || '';
+            
+            if(data.patologicos) {
+                document.querySelectorAll('input[name="patologicos"]').forEach(cb => {
+                    cb.checked = data.patologicos.includes(cb.value);
+                });
+            }
+
+            if(data.bifosfonatos) {
+                document.querySelectorAll('input[name="bifosfonatos"]').forEach(cb => {
+                    cb.checked = data.bifosfonatos.includes(cb.value);
+                });
+            }
+
+            document.getElementById('medicamentos_alergias').value = data.medicamentos_alergias || '';
+            document.getElementById('habitos').value = data.habitos || '';
+            document.getElementById('motivo').value = data.motivo || '';
+            document.getElementById('tejidos_atm').value = data.tejidos_atm || '';
+            document.getElementById('periodontal').value = data.periodontal || '';
+            document.getElementById('diagnostico').value = data.diagnostico || '';
+            document.getElementById('pronostico').value = data.pronostico || '';
+            document.getElementById('tratamiento').value = data.tratamiento || '';
+
+            if(data.firmaImagen) {
+                const img = new Image();
+                img.onload = function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width / window.devicePixelRatio, canvas.height / window.devicePixelRatio);
+                    firmaRegistrada = true;
+                    document.getElementById('estado-firma').innerText = "✅ Expediente Consultado (Cargado)";
+                    document.getElementById('estado-firma').className = "text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25";
+                };
+                img.src = data.firmaImagen;
+            }
+        }
+
+        function exportarJSON() {
+            const formData = recogerDatosFormulario();
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(formData, null, 2));
             const downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute("href", dataStr);
@@ -440,48 +687,12 @@
         function importarJSON(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const data = JSON.parse(e.target.result);
-                    
-                    document.getElementById('nombre').value = data.nombre || '';
-                    document.getElementById('telefono').value = data.telefono || '';
-                    document.getElementById('edad').value = data.edad || '';
-                    document.getElementById('genero').value = data.genero || 'Masculino';
-                    document.getElementById('ocupacion').value = data.ocupacion || '';
-                    document.getElementById('domicilio').value = data.domicilio || '';
-                    document.getElementById('heredo_familiares').value = data.heredo_familiares || '';
-                    
-                    if(data.patologicos) {
-                        document.querySelectorAll('input[name="patologicos"]').forEach(cb => {
-                            cb.checked = data.patologicos.includes(cb.value);
-                        });
-                    }
-
-                    document.getElementById('medicamentos_alergias').value = data.medicamentos_alergias || '';
-                    document.getElementById('habitos').value = data.habitos || '';
-                    document.getElementById('motivo').value = data.motivo || '';
-                    document.getElementById('tejidos_atm').value = data.tejidos_atm || '';
-                    document.getElementById('periodontal').value = data.periodontal || '';
-                    document.getElementById('diagnostico').value = data.diagnostico || '';
-                    document.getElementById('pronostico').value = data.pronostico || '';
-                    document.getElementById('tratamiento').value = data.tratamiento || '';
-
-                    if(data.firmaImagen) {
-                        const img = new Image();
-                        img.onload = function() {
-                            ctx.clearRect(0, 0, canvas.width, canvas.height);
-                            ctx.drawImage(img, 0, 0, canvas.width / window.devicePixelRatio, canvas.height / window.devicePixelRatio);
-                            firmaRegistrada = true;
-                            document.getElementById('estado-firma').innerText = "✅ Firma Cargada desde Respaldo";
-                            document.getElementById('estado-firma').className = "text-xs text-emerald-400 font-semibold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20";
-                        };
-                        img.src = data.firmaImagen;
-                    }
-
-                    alert('📂 Datos importados correctamente en el formulario.');
+                    poblarFormulario(data);
+                    alert('📂 Datos importados correctamente.');
                 } catch (err) {
                     alert('❌ Error al procesar el archivo JSON: ' + err.message);
                 }
@@ -490,11 +701,6 @@
         }
 
         function enviarWhatsApp() {
-            if (!expedienteBloqueado) {
-                alert('⚠️ Primero debe hacer clic en "Bloquear y Certificar" antes de enviar.');
-                return;
-            }
-
             const nombre = document.getElementById('nombre').value;
             const telefonoInput = document.getElementById('telefono').value;
             const diagnostico = document.getElementById('diagnostico').value;
